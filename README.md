@@ -12,12 +12,40 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/screenshot.png" width="800" alt="Screenshot">
+  <img src=".github/assets/screenshot.png" width="800" alt="剧集海报墙">
 </p>
 
 一个基于 **mpv + Tauri** 的 Windows 本地 WebDAV 影库播放器。它把 mpv 的全格式播放能力、OpenList 的多网盘聚合、TMDB 海报墙刮削，以及一整套为「沉浸看片」打磨的交互（无边框、智能隐藏、窗口自适应、全局快捷键）整合在一起。零遥测、完全本地运行。
 
-> 本项目是开源项目 [BrushLLM Player](https://github.com/BrushLLM/brushllm-player)（GPL-3.0）的个人定制分支。上游许可证与署名见 [`LICENSE`](LICENSE) 与 [`README.upstream.md`](README.upstream.md)。
+**这是经过大量深度定制的个人版本**，不是上游原版——从播放内核的行为、海报墙的识别规则，到每一处交互细节（无边框沉浸、全局热键、屏幕自适应、CC 字幕渲染、OpenList 自动更新等）都做了重新打磨。下面的功能列表里，标注「本分支定制」的就是原版没有、专门加上的改动。
+
+<p align="center">
+  <img src=".github/assets/screenshot-home.png" width="800" alt="首页历史与播放记录">
+</p>
+
+> 本项目基于开源项目 [BrushLLM Player](https://github.com/BrushLLM/brushllm-player)（GPL-3.0）深度定制，已做大量功能增强与问题修复。上游许可证与署名见 [`LICENSE`](LICENSE) 与 [`README.upstream.md`](README.upstream.md)。
+
+---
+
+## 本分支定制改进清单
+
+相对上游原版，这个分支做了以下重新打磨（不是简单换皮，涉及 Rust 后端、React 前端、窗口系统集成多处代码）：
+
+| 模块 | 改进 |
+| --- | --- |
+| 无边框沉浸 | 静止 5 秒隐藏鼠标+标题栏+控制栏；解决隐藏系统标题栏导致的画面跳动（按标题栏高度精确补偿视频窗口坐标） |
+| 鼠标自动隐藏 | 加大静止判定阈值 + 前端节流，修复鼠标微抖导致计时器不断重置、永不隐藏的问题 |
+| CC 字幕黑屏 | 重写视频窗口「挖洞」逻辑：只选可见菜单、去重、关闭强制重绘，彻底消除字幕菜单滚动黑屏 |
+| TMDB 识别 | 双语（zh-CN + en-US）双搜合并，让英文原名（如 Gachiakuta）也能正确识别 |
+| 季集解析 | 新增 `3x05`、`5季`、`五季` 等季号格式识别，修复 `s5e2` 被误判为第 1 季 |
+| 窗口缩放 | Ctrl + 主键盘 +/- 缩放，设合理下限，放大到近满屏自动进入全屏 |
+| 窗口置顶 | Ctrl + A 全局开关，默认关闭、记住用户选择，不再自动改回 |
+| 屏幕自适应 | 按 13-14" 至 34" 分档设定启动/画中画窗口大小 |
+| 窗口拖拽 | 画面上按住左键（触控板双击按住）拖动窗口，且不误触发播放/暂停 |
+| 全屏切换 | 修复从全屏退回默认模式后 idle 隐藏失效的问题 |
+| OpenList 更新 | 改为启动时检测，有新版弹 5 秒无按钮小提示，无新版完全静默 |
+| 性能 | 海报异步解码，滚动更顺 |
+| 稳定性 | 修复编译白屏（去除 devUrl、改用 tauri build 正式打包） |
 
 ---
 
