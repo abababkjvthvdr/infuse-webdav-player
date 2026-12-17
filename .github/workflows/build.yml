@@ -1,0 +1,136 @@
+name: Build
+
+on:
+  push:
+    # Only release tags build — main pushes never spend Actions minutes.
+    tags: ["v*"]
+  workflow_dispatch:
+
+# One build at a time; a newer tag cancels the stale run.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: macOS ARM
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build app
+        # The runner's Xcode is complete, so the local toolchain shim is
+        # skipped automatically (build-app.sh checks xcode-select).
+        # One retry: SwiftPM fetches the MPVKit binary target over the
+        # network and a transient failure aborts the build.
+        run: |
+          ./scripts/build-app.sh release || (
+            echo "::warning::build failed, retrying once (likely a transient SwiftPM fetch failure)"
+            sleep 20
+            ./scripts/build-app.sh release
+          )
+
+      - name: Create dmg
+        run: |
+          set -e
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ "$VERSION" = "$GITHUB_REF_NAME" ] && VERSION="$(python3 -c 'import json; print(json.load(open("tauri/package.json"))["version"])')"  # workflow_dispatch: no tag
+          APP="build/BrushLLM Player.app"
+          DMG="build/BrushLLM.Player-$VERSION-arm64.dmg"
+          STAGING=$(mktemp -d)
+          cp -R "$APP" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname "BrushLLM Player" -srcfolder "$STAGING" -ov -format UDZO "$DMG"
+          ls -lh "$DMG"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrushLLM-Player-macos-arm64
+          if-no-files-found: error
+          path: build/*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Compose release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cat > /tmp/release-notes.md << EOF
+          An open-source cross-platform media player built on mpv — plays virtually every format, streams from WebDAV / SMB / FTP / Emby / Jellyfin, and ships a 9-language UI.
+
+          ## What's new in ${VERSION}
+
+          - **Reliable history and bookmarks** — full media paths keep same-named files separate; reopening history restores the saved position and completed media restarts from the beginning
+          - **Safer library saves** — atomic file replacement preserves existing data on failure; failed saves are visible in the interface and disk writes run in the background
+          - **Lower playback overhead** — isolated timeline updates and coalesced IPC snapshots reduce repeated interface work; large media-server folders render only the visible rows
+          - **Accessible controls** — progress and volume sliders expose adjustable values, toolbar icons have clear labels, and compact windows keep all controls reachable
+          - **Developer and platform clarity** — browser preview works without Tauri, Windows regression tests run in CI, and the README documents platform differences and legacy history limitations
+
+          ### 本次更新
+
+          - 修复历史续播和同名文件书签混淆，保存失败时保留原始数据并提示错误
+          - 优化播放进度刷新和大目录浏览，完善进度条、音量条及按钮的辅助功能支持
+          - 改善小窗口布局与浏览器预览，增加 Windows 回归测试
+
+          ## Downloads
+
+          | Your system | Download |
+          |---|---|
+          | **macOS** — Apple Silicon (M-series) | \`BrushLLM.Player-${VERSION}-arm64.dmg\` |
+          | **Windows 10/11** — x64 (Intel / AMD) | \`BrushLLM.Player-${VERSION}-x64.exe\` |
+          | **Windows 10/11** — ARM64 (Snapdragon) | \`BrushLLM.Player-${VERSION}-arm64.exe\` |
+
+          ## First run (apps are unsigned)
+
+          - **macOS — Gatekeeper**: open the \`.dmg\`, drag **BrushLLM Player** into *Applications*, then **right-click the app and choose “Open”** (a plain double-click is blocked the first time). Confirm “Open” in the dialog.
+          - **Windows — SmartScreen**: run the \`.exe\` matching your CPU; when SmartScreen shows “Windows protected your PC”, choose **“Run anyway”**. The installer opens with a language selector (9 languages) and bundles mpv — no extra downloads needed.
+
+          ## Features
+
+          - **Playback** — every mpv-supported format, hardware decoding, HDR output, A-B loop, speed control, frame stepping
+          - **Media servers** — WebDAV, SMB, FTP, Emby and Jellyfin; sortable browser and folder-to-playlist
+          - **Network streams** — HTTP(S) direct links and m3u8/HLS
+          - **Subtitles** — auto-load matching files, external loading, live styling
+          - **9-language UI** with instant switching, manual update checks
+
+          Windows includes playback controls, file/URL opening, media servers, playlists, chapters, tracks, history and per-file bookmarks. Some native macOS features are still being migrated. Windows uses a separate mpv video window; macOS downloads use the native Swift app.
+
+          Older Tauri history records containing only a filename cannot recover their original directory automatically. Open the original media again to create a complete-path record.
+
+          ## Notes
+
+          - Apps are unsigned — expect the first-run warnings described above.
+          - Licensed under GPL v3 (mpv / libmpv licensing).
+          EOF
+      - name: Update release
+        # gh CLI instead of softprops: the action's read-modify-write of the
+        # release body repeatedly failed to persist the new notes on this
+        # repo. gh release edit applies the notes file deterministically.
+        # --draft=false matters: deleting a git tag converts its releases
+        # to drafts, and gh release edit finds drafts but does not publish
+        # them unless told to.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="$GITHUB_REF_NAME"
+          TITLE="BrushLLM Player $TAG"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$TITLE" --notes-file /tmp/release-notes.md --draft=false
+            gh release upload "$TAG" artifacts/*.dmg --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$TITLE" --notes-file /tmp/release-notes.md artifacts/*.dmg
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'

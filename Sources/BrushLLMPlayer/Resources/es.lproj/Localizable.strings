@@ -1,0 +1,280 @@
+/* BrushLLMPlayer — Español */
+
+
+"player.drag-hint" = "…o arrastra archivos multimedia a la ventana";
+
+"player.open-hint" = "Abre un archivo multimedia para comenzar";
+"player.load-failed" = "No se pudo reproducir este archivo";
+
+"controls.play" = "Reproducir";
+"controls.pause" = "Pausar";
+"controls.mute" = "Silenciar";
+"controls.unmute" = "Activar sonido";
+"controls.volume" = "Volumen";
+"controls.speed" = "Velocidad de reproducción";
+"controls.playlist" = "Lista de reproducción";
+"controls.video-settings" = "Ajustes de vídeo";
+"controls.fullscreen" = "Alternar pantalla completa";
+
+"panel.tracks.audio" = "Audio";
+"panel.tracks.subtitle" = "Subtítulos";
+"panel.tracks.off" = "Desactivado";
+"panel.tracks.none" = "Sin pistas";
+
+"panel.playlist.title" = "Lista de reproducción";
+"panel.playlist.empty" = "La lista está vacía";
+"panel.playlist.clear" = "Vaciar";
+"panel.playlist.shuffle" = "Aleatorio";
+
+"loop.off" = "Sin repetición";
+"loop.file" = "Repetir archivo";
+"loop.playlist" = "Repetir lista";
+
+"video.aspect" = "Relación de aspecto";
+"video.aspect.fit" = "Ajustar a la ventana";
+"video.aspect.fill" = "Rellenar la ventana";
+"video.aspect.stretch" = "Estirar a la ventana";
+"video.hwdec" = "Decodificación por hardware";
+
+"settings.general" = "General";
+"settings.general.language" = "Idioma";
+"settings.language.system" = "Idioma del sistema";
+"settings.general.language-note" = "El cambio se aplica de inmediato a la mayor parte de la interfaz.";
+"settings.playback" = "Reproducción";
+"settings.playback.volume" = "Volumen predeterminado";
+"settings.playback.muted" = "Iniciar silenciado";
+"settings.playback.loop" = "Modo de repetición predeterminado";
+"settings.video" = "Vídeo";
+"settings.video.hwdec" = "Decodificación por hardware (VideoToolbox)";
+"settings.video.hwdec.hint" = "Acelera la decodificación de H.264, H.265 y AV1.";
+"settings.subtitle" = "Subtítulos";
+
+"menu.open" = "Abrir…";
+"menu.playback" = "Reproducción";
+"menu.play" = "Reproducir";
+"menu.pause" = "Pausar";
+"menu.stop" = "Detener";
+"menu.step-forward" = "Avanzar 5 s";
+"menu.step-backward" = "Retroceder 5 s";
+"menu.mute" = "Silenciar";
+"menu.volume-up" = "Subir volumen";
+"menu.volume-down" = "Bajar volumen";
+"menu.next" = "Siguiente";
+"menu.previous" = "Anterior";
+"menu.loop" = "Repetición";
+"menu.video" = "Vídeo";
+"menu.audio" = "Audio";
+"menu.subtitle" = "Subtítulos";
+"menu.playlist" = "Lista de reproducción";
+
+/* M3 batch 1 */
+"settings.video.hwdec.note" = "Se aplica de inmediato; si la reproducción falla, vuelve a abrir el archivo.";
+"menu.next-chapter" = "Capítulo siguiente";
+"menu.previous-chapter" = "Capítulo anterior";
+"panel.chapters" = "Capítulos";
+"panel.chapters.none" = "Sin capítulos";
+"menu.ab-loop" = "Bucle A-B";
+"ab-loop.set-a" = "Fijar punto A";
+"ab-loop.set-b" = "Fijar punto B";
+"ab-loop.clear" = "Borrar bucle A-B";
+"menu.frame-step" = "Avanzar un fotograma";
+"menu.frame-back-step" = "Retroceder un fotograma";
+"menu.ontop" = "Siempre encima";
+"menu.screenshot" = "Captura de pantalla";
+"video.ontop" = "Siempre encima";
+"video.sync" = "Sincronización A/V";
+"video.audio-delay" = "Retardo de audio";
+"video.video-delay" = "Retardo de vídeo";
+"video.delay-reset" = "Restablecer";
+
+/* M3 batch 2+ */
+"menu.open-url" = "Abrir URL…";
+"menu.webdav" = "Abrir WebDAV…";
+"menu.load-subtitle" = "Cargar archivo de subtítulos…";
+"menu.start-recording" = "Grabar a archivo…";
+"menu.stop-recording" = "Detener grabación";
+"menu.bookmark-add" = "Añadir marcador";
+"panel.url.hint" = "Enlace directo a medios o dirección m3u8/HLS";
+"panel.url.open" = "Reproducir";
+"panel.cancel" = "Cancelar";
+"panel.subtitle.hint" = "Elige un archivo de subtítulos";
+"panel.history" = "Historial";
+"panel.history.empty" = "Aún no hay historial de reproducción";
+"panel.history.clear" = "Borrar historial";
+"panel.bookmarks" = "Marcadores";
+"panel.bookmarks.empty" = "Aún no hay marcadores";
+"webdav.add" = "Añadir servidor…";
+"webdav.select" = "Seleccionar servidor";
+"webdav.empty" = "No hay servidores WebDAV configurados";
+"webdav.url" = "URL del servidor";
+"webdav.username" = "Usuario";
+"webdav.password" = "Contraseña";
+"webdav.password-keychain" = "La contraseña se guarda en el llavero.";
+"webdav.password-local" = "La contraseña se guarda en el archivo de configuración local.";
+"webdav.connect" = "Añadir y conectar";
+"webdav.retry" = "Reintentar";
+"webdav.empty-folder" = "Carpeta vacía";
+"controls.pip" = "Ventana mini";
+"subtitle.font-size" = "Tamaño de fuente";
+"subtitle.border-size" = "Ancho del contorno";
+"subtitle.position" = "Posición vertical";
+"subtitle.color" = "Color del texto";
+"subtitle.border-color" = "Color del contorno";
+"subtitle.live-hint" = "Los cambios se aplican al archivo en reproducción.";
+
+"video.hdr" = "Salida HDR";
+
+"controls.equalizer" = "Ecualizador";
+"eq.bass" = "Graves";
+"eq.mid" = "Medios";
+"eq.treble" = "Agudos";
+"eq.preset.flat" = "Plano";
+"eq.preset.pop" = "Pop";
+"eq.preset.rock" = "Rock";
+"eq.preset.voice" = "Voz";
+
+
+"panel.delete" = "Eliminar";
+"panel.bookmarks.clear" = "Borrar marcadores";
+"controls.pip-exit" = "Salir de ventana mini";
+
+"menu.start-recording" = "Iniciar grabación";
+"settings.storage" = "Almacenamiento";
+"settings.screenshot-dir" = "Carpeta de capturas";
+"settings.recording-dir" = "Carpeta de grabaciones";
+"settings.choose" = "Elegir…";
+
+"player.iso-failed" = "No se pudo abrir la imagen de disco";
+"player.iso-no-video" = "No se encontró vídeo en la imagen de disco";
+
+"player.record-failed" = "Error al grabar: esta transmisión no se puede copiar directamente";
+"player.slow-load-hint" = "Cargando… revisa los permisos de acceso a archivos en Ajustes del Sistema → Privacidad y seguridad";
+
+"subtitle.auto-load" = "Cargar automáticamente subtítulos coincidentes";
+"subtitle.auto-load-hint" = "Carga archivos de subtítulos con el mismo nombre desde la carpeta del vídeo; puede ser lento en carpetas grandes o sincronizadas en la nube.";
+
+/* Crop & Rotation */
+"video.rotate" = "Rotación";
+"video.crop" = "Recortar";
+"video.crop.off" = "Desactivado";
+"video.crop.custom" = "Personalizado";
+"video.crop.top" = "Superior";
+"video.crop.bottom" = "Inferior";
+"video.crop.left" = "Izquierda";
+"video.crop.right" = "Derecha";
+"controls.audio-effects" = "Efectos de audio";
+
+/* Subtitle color names */
+"subtitle.color.white" = "Blanco";
+"subtitle.color.yellow" = "Amarillo";
+"subtitle.color.violet" = "Violeta";
+"subtitle.color.mint" = "Menta";
+"subtitle.color.black" = "Negro";
+"app.name" = "BrushLLM Player";
+
+/* Network */
+"controls.network" = "Red";
+"network.user-agent" = "User-Agent";
+"network.user-agent-reset" = "Restablecer";
+"network.user-agent-hint" = "Se envía con cada solicitud de red; un UA de navegador pasa la mayoría de las CDN.";
+
+/* WebDAV structured fields */
+"webdav.title" = "Título";
+"webdav.scheme" = "Protocolo";
+"webdav.host" = "Host";
+"webdav.port" = "Puerto";
+"webdav.path" = "Ruta";
+
+/* Network panel tabs & advanced */
+
+/* Network panel tabs */
+"network.tab.url" = "URL de transmisión";
+"network.tab.servers" = "Servidores multimedia";
+"network.paste" = "Pegar del portapapeles";
+"network.advanced" = "Ajustes avanzados";
+"webdav.connect-server" = "Conectar";
+"webdav.back" = "Atrás";
+
+/* Network buffer settings */
+"network.readahead" = "Adelanto";
+"network.buffer" = "Búfer";
+"network.buffer-hint" = "El hilo del demuxer lee por delante de la reproducción; valores mayores suavizan redes inestables.";
+
+/* Media servers (multi-protocol) */
+"media.empty" = "No hay servidores multimedia configurados";
+"webdav.share" = "Recurso compartido";
+"menu.media-servers" = "Servidores multimedia…";
+
+// Update checker
+"settings.about" = "Acerca de";
+"update.current" = "Versión actual";
+"update.check" = "Buscar actualizaciones";
+"update.checking" = "Buscando actualizaciones…";
+"update.up-to-date" = "Actualizado";
+"update.available" = "Nueva versión disponible";
+"update.download" = "Descargar actualización";
+"update.failed" = "Error al comprobar: fallo de red";
+
+// Hardware decoding status
+"video.hwdec.active" = "Activo · VideoToolbox";
+
+// Server editing
+"webdav.edit" = "Editar";
+"webdav.save" = "Guardar";
+
+// Browser sort & folder-to-playlist
+"browser.sort" = "Ordenar";
+"browser.sort.name" = "Nombre";
+"browser.sort.modified" = "Modificado";
+"browser.sort.size" = "Tamaño";
+"browser.add-to-playlist" = "Añadir a la lista de reproducción";
+"browser.adding-folder" = "Añadiendo…";
+
+// Native About window
+"about.menu" = "Acerca de BrushLLM Player";
+"about.description" = "Un reproductor multimedia de macOS basado en mpv.";
+"about.license" = "Licenciado bajo GPL v3";
+"about.github" = "Proyecto en GitHub";
+"about.releases" = "Versiones";
+"about.license-link" = "Licencia completa";
+
+// IINA port: delay/pitch/deinterlace/video-eq/export
+"playlist.export" = "Exportar como M3U…";
+"subtitle.delay" = "Retraso de subtítulos";
+"audio.preserve-pitch" = "Mantener el tono al cambiar la velocidad";
+"video.deinterlace" = "Desentrelazado";
+"video.brightness" = "Brillo";
+"video.contrast" = "Contraste";
+"video.saturation" = "Saturación";
+
+// IINA port: audio output device selection
+"audio.device" = "Salida de audio";
+"audio.device-default" = "Predeterminado del sistema";
+
+// IINA port: online subtitles (Open Subtitles)
+"subtitle.online" = "Subtítulos en línea…";
+"subtitle.online-search" = "Buscar";
+"subtitle.online-none" = "Sin resultados";
+"subtitle.online-failed" = "Error en la búsqueda";
+"subtitle.online-searching" = "Buscando…";
+"subtitle.online-downloading" = "Descargando…";
+"subtitle.online-download-failed" = "Error al descargar";
+
+// Server error messages (localized)
+"servers.error.badUrl" = "Dirección del servidor no válida";
+"servers.error.http" = "El servidor devolvió un error HTTP";
+"servers.error.auth" = "Error de autenticación: comprueba el usuario y la contraseña";
+"servers.error.connection" = "No se pudo conectar con el servidor";
+"servers.error.listing" = "No se pudo listar el contenido de la carpeta";
+"servers.error.timeout" = "El servidor tardó demasiado en responder";
+"servers.error.parse" = "El servidor envió una respuesta ilegible";
+"servers.error.unsupported" = "Esta operación no es compatible con esta plataforma";
+"servers.error.notFound" = "Servidor no encontrado";
+"servers.error.notPlayable" = "Este elemento no se puede reproducir";
+"servers.error.io" = "Se produjo un error de acceso a archivos";
+"servers.error.store" = "No se pudo leer la configuración del servidor";
+"servers.error.player" = "El motor de reproducción informó un error";
+"servers.error.internal" = "Se produjo un error interno";
+"servers.error.generic" = "Algo salió mal";
+
+"controls.progress" = "Posición de reproducción";
