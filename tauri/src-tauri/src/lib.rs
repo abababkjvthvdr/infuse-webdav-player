@@ -846,6 +846,13 @@ pub fn run() {
                 });
             }
 
+            // Portable build: register "Open with Infuse" for video files on
+            // startup, so a freshly extracted green build immediately shows up
+            // in Explorer's Open-with menu. Never changes the default player.
+            std::thread::spawn(|| {
+                associations::auto_register();
+            });
+
             // Preserve the independent video window on every platform. Frontend
             // installs its listener before player_ready starts IPC/observers.
             let handle = app.handle().clone();

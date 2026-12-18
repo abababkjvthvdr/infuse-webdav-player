@@ -13,7 +13,7 @@ pub const EXTENSIONS: &[&str] = &[
 ];
 
 const PROGID: &str = "BrushLLMPlayer.Video";
-const APP_NAME: &str = "BrushLLM Player";
+const APP_NAME: &str = "Infuse";
 
 #[cfg(target_os = "windows")]
 pub fn register() -> Result<String, String> {
@@ -27,7 +27,7 @@ pub fn register() -> Result<String, String> {
     let exe_name = std::path::Path::new(&exe)
         .file_name()
         .map(|value| value.to_string_lossy().to_string())
-        .unwrap_or_else(|| "BrushLLM Player.exe".to_string());
+        .unwrap_or_else(|| "Infuse.exe".to_string());
 
 
     let (progid, _) = hkcu
@@ -128,9 +128,39 @@ pub fn register() -> Result<String, String> {
         .map_err(|error| error.to_string())?;
 
     Ok(format!(
-        "已注册 {} 种视频格式，可在「打开方式」里选择 BrushLLM Player。",
+        "已注册 {} 种视频格式，可在「打开方式」里选择 Infuse。",
         EXTENSIONS.len()
     ))
+}
+
+/// Silent auto-registration on startup for the portable build: make Infuse
+/// appear in Explorer's "Open with" list without ever stealing the user's
+/// default player. Only writes the registration if it is missing or points to
+/// a different exe path (e.g. the folder was moved). Safe to call on every
+/// launch — it is a no-op once registered for the current exe.
+pub fn auto_register() {
+    #[cfg(target_os = "windows")]
+    {
+        use winreg::enums::HKEY_CURRENT_USER;
+        use winreg::RegKey;
+        let exe = match std::env::current_exe() {
+            Ok(path) => path.to_string_lossy().to_string(),
+            Err(_) => return,
+        };
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        // Already registered for this exact exe? Skip — avoids touching the
+        // registry on every single launch.
+        if let Ok(cmd) = hkcu.open_subkey("Software\\Classes\\Applications\\Infuse.exe\\shell\\open\\command") {
+            let current: String = cmd.get_value("").unwrap_or_default();
+            if current.contains(&exe) {
+                return;
+            }
+        }
+        // register() only writes OpenWith entries + capabilities; it does not
+        // change UserChoice, so the default player is left untouched.
+        let _ = register();
+        log::info!("file association: auto-registered \"Open with Infuse\" for {} formats", EXTENSIONS.len());
+    }
 }
 
 /// Open Windows' own "Default apps" page; Windows 10/11 no longer let a
