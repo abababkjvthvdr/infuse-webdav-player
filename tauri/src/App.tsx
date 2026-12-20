@@ -174,6 +174,11 @@ export default function App() {
     index: number;
   } | null>(null);
   const [videoMenuOpen, setVideoMenuOpen] = useState(false);
+  // Online danmaku: on/off + a short toast (loaded count / error).
+  const [danmakuOn, setDanmakuOn] = useState(false);
+  const [danmakuBusy, setDanmakuBusy] = useState(false);
+  const [danmakuToast, setDanmakuToast] = useState("");
+  const danmakuToastTimer = useRef<number | null>(null);
   const [eqMenuOpen, setEqMenuOpen] = useState(false);
   const [urlOpen, setUrlOpen] = useState(false);
   const [urlInput, setUrlInput] = useState("");
@@ -1967,6 +1972,9 @@ export default function App() {
         {updateToast && (
           <div className="player-update-toast" role="status">{updateToast}</div>
         )}
+        {danmakuToast && (
+          <div className="player-update-toast" role="status" style={{ top: 48 }}>{danmakuToast}</div>
+        )}
         {error && (
           <div
             className="player-error"
@@ -2295,6 +2303,33 @@ export default function App() {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
               <path d="M6 14 H10 M13 14 H18 M6 10.5 H18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button
+            className={`tool-btn ${danmakuOn ? "active" : ""}`}
+            disabled={state.idle || !view.ready || danmakuBusy}
+            title={t("danmaku.button")}
+            onClick={() => {
+              if (danmakuBusy) return;
+              if (danmakuOn) {
+                void invoke("clear_danmaku")
+                  .then(() => { setDanmakuOn(false); setDanmakuToast(t("danmaku.off")); })
+                  .catch((error) => setDanmakuToast(String(error)));
+              } else {
+                const title = state.mediaTitle || state.fileName;
+                if (!title) { setDanmakuToast(t("danmaku.no-title")); return; }
+                setDanmakuBusy(true);
+                void invoke<string>("load_danmaku", { title })
+                  .then((message) => { setDanmakuOn(true); setDanmakuToast(message); })
+                  .catch((error) => setDanmakuToast(t("danmaku.failed") + " " + String(error)))
+                  .finally(() => setDanmakuBusy(false));
+              }
+              if (danmakuToastTimer.current !== null) window.clearTimeout(danmakuToastTimer.current);
+              danmakuToastTimer.current = window.setTimeout(() => setDanmakuToast(""), 4000);
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6 H20 M4 10 H16 M4 14 H20 M4 18 H13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </button>
 

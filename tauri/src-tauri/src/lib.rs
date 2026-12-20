@@ -1,5 +1,6 @@
 mod associations;
 mod catalog;
+mod danmaku;
 mod favorites;
 mod library;
 mod metadata;
@@ -1053,6 +1054,8 @@ pub fn run() {
             load_files,
             open_url,
             add_subtitle,
+            load_danmaku,
+            clear_danmaku,
             open_subtitle_dialog,
             screenshot,
             playlist_command,
@@ -1739,6 +1742,83 @@ async fn add_subtitle(
         false,
     )
     .await
+}
+
+/// Online danmaku: match the current video title against a public danmu
+/// server, download comments, convert them to a scrolling ASS subtitle and
+/// load it into mpv via `sub-add`. Returns a short status message.
+#[tauri::command]
+async fn load_danmaku(
+    player: tauri::State<'_, Player>,
+    app: tauri::AppHandle,
+    title: String,
+    custom_server: Option<String>,
+) -> Result<String, String> {
+    let out_dir = app
+        .path()
+        .app_data_dir()
+        .unwrap_or_else(|_| std::env::temp_dir().join("brushllm-player"))
+        .join("danmaku");
+    let fetched = tauri::async_runtime::spawn_blocking(move || {
+        danmaku::fetch(&title, &out_dir, custom_server.as_deref())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+
+    // Load the generated ASS into mpv. Use "select" so the danmaku track is
+    // turned on immediately; it stacks with the existing subtitle track.
+    let path = fetched.path.to_string_lossy().to_string();
+    let player = player.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        player.command(
+            &[json!("sub-add"), json!(path), json!("select")],
+            false,
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+
+    Ok(format!(
+        "已加载 {} 条弹幕（{} {}）",
+        fetched.count, fetched.anime, fetched.episode
+    )
+    .trim()
+    .to_string())
+}
+
+/// Turn danmaku off by removing the ASS track we added. mpv's `sub-remove`
+/// accepts the track id; we ask it to remove the current external track by
+/// matching the danmaku file name through a sid lookup.
+#[tauri::command]
+async fn clear_danmaku(player: tauri::State<'_, Player>) -> Result<(), String> {
+    let player = player.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        // Query track list, find the external sub whose filename contains
+        // "danmaku_", then remove it. Fall back to cycling if not found.
+        let tracks = player
+            .command(&[json!("get_property"), json!("track-list")], false)
+            .ok();
+        if let Some(tracks) = tracks {
+            if let Some(arr) = tracks.data.as_array() {
+                for t in arr {
+                    let is_sub = t.get("type").and_then(Value::as_str) == Some("sub");
+                    let ext = t.get("external-filename").and_then(Value::as_str).unwrap_or("");
+                    if is_sub && ext.contains("danmaku_") {
+                        if let Some(id) = t.get("id").and_then(Value::as_i64) {
+                            let _ = player.command(
+                                &[json!("sub-remove"), json!(id)],
+                                false,
+                            );
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 /// Subtitle picker: a file dialog filtered to subtitle extensions that
