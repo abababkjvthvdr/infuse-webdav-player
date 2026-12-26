@@ -161,3 +161,19 @@ npx tauri build
 ## 许可证
 
 GPL-3.0。基于 [BrushLLM Player](https://github.com/BrushLLM/brushllm-player) 修改，保留上游版权声明。
+
+## 在线弹幕（弹弹play 开放弹幕网络）
+
+播放时点控制栏「弹幕」按钮即可加载在线弹幕。官方接口需要一个免费的 AppId / AppSecret：
+
+1. 访问 [弹弹play 开放弹幕网络开发者中心](https://dev.dandanplay.com)，注册并创建应用
+   - 应用类型：`弹幕工具`；项目类型：`个人开发者学习 / 测试` 或 `开源项目（非商业）`
+   - 提交审核，通过后获得 `AppId` 与两个 `AppSecret`（任选其一）
+2. 打开播放器 → 设置 → **「弹弹play 弹幕 API 凭证」**，填入 `AppId` 和 `AppSecret` 并保存
+3. 凭证只保存在本机（`<app_data_dir>/danmaku.json`），也可放 `danmaku.json` 到 `Infuse.exe` 同目录：
+   `{"app_id": "...", "app_secret": "..."}`
+4. 请求采用官方签名模式（`X-AppId` / `X-Timestamp` / `X-Signature`），`AppSecret` 不随请求明文发送，也不会写入本仓库
+
+未填写凭证时会尝试内置公开弹幕源，可用性取决于网络环境。
+
+弹幕服务由 [弹弹play 开放弹幕网络](https://www.dandanplay.com) 提供。
