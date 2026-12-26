@@ -1222,6 +1222,11 @@ export default function LibraryScreen({ playerActive, onPlayServer, onPlayHistor
   const [tmdbKey, setTmdbKey] = useState("");
   const [tmdbState, setTmdbState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [tmdbLoaded, setTmdbLoaded] = useState(false);
+  // Official dandanplay danmaku credentials: same Settings tab, local only.
+  const [danmakuAppId, setDanmakuAppId] = useState("");
+  const [danmakuAppSecret, setDanmakuAppSecret] = useState("");
+  const [danmakuState, setDanmakuState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [danmakuLoaded, setDanmakuLoaded] = useState(false);
   // OpenList service controls live on the app's Settings tab.
   const [openlist, setOpenlist] = useState<OpenListStatus | null>(null);
   const [openlistPort, setOpenlistPort] = useState("5244");
@@ -1497,6 +1502,20 @@ export default function LibraryScreen({ playerActive, onPlayServer, onPlayHistor
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    void invoke<{ app_id?: string; app_secret?: string }>("danmaku_cred_get")
+      .then((value) => {
+        if (!cancelled) {
+          setDanmakuAppId(value?.app_id ?? "");
+          setDanmakuAppSecret(value?.app_secret ?? "");
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setDanmakuLoaded(true); });
+    return () => { cancelled = true; };
+  }, []);
+
   const scanDuplicates = useCallback(async () => {
     setDupScanning(true);
     setDupMessage(null);
@@ -1522,6 +1541,19 @@ export default function LibraryScreen({ playerActive, onPlayServer, onPlayHistor
       setTmdbState("failed");
     }
   }, [tmdbKey]);
+
+  const saveDanmakuCred = useCallback(async () => {
+    setDanmakuState("saving");
+    try {
+      await invoke("danmaku_cred_set", {
+        appId: danmakuAppId.trim(),
+        appSecret: danmakuAppSecret.trim(),
+      });
+      setDanmakuState("saved");
+    } catch {
+      setDanmakuState("failed");
+    }
+  }, [danmakuAppId, danmakuAppSecret]);
 
   const saveMeta = useCallback(async (key: string, value: MetaOverride | null) => {
     if (value) await invoke("metadata_set", { key, meta: value });
@@ -3119,6 +3151,46 @@ export default function LibraryScreen({ playerActive, onPlayServer, onPlayHistor
               </div>
               {tmdbState === "saved" && <p className="lib-muted">{t("settings.tmdb.saved")}</p>}
               {tmdbState === "failed" && <p className="lib-error-inline">{t("settings.tmdb.failed")}</p>}
+            </section>
+            <section className="lib-panel">
+              <h2>弹弹play 弹幕 API 凭证</h2>
+              <p>用于在播放时获取在线弹幕。在 dev.dandanplay.com 创建应用并审核通过后获取 AppId 与 AppSecret（两个任选其一）；凭证只保存在本机，不会上传或写入源码仓库。留空则使用内置公开弹幕源。</p>
+              <div className="lib-key-row">
+                <input
+                  className="lib-key-input"
+                  type="text"
+                  value={danmakuAppId}
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  placeholder="AppId"
+                  aria-label="弹幕 AppId"
+                  disabled={!danmakuLoaded}
+                  onChange={(event) => { setDanmakuAppId(event.target.value); setDanmakuState("idle"); }}
+                />
+                <input
+                  className="lib-key-input"
+                  type="password"
+                  value={danmakuAppSecret}
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  placeholder="AppSecret"
+                  aria-label="弹幕 AppSecret"
+                  disabled={!danmakuLoaded}
+                  onChange={(event) => { setDanmakuAppSecret(event.target.value); setDanmakuState("idle"); }}
+                />
+                <button
+                  type="button"
+                  className="lib-button accent"
+                  onClick={() => void saveDanmakuCred()}
+                  disabled={!danmakuLoaded || danmakuState === "saving"}
+                >
+                  {danmakuState === "saving" ? "保存中…" : "保存"}
+                </button>
+              </div>
+              {danmakuState === "saved" && <p className="lib-muted">已保存，播放时点弹幕按钮即可加载在线弹幕。</p>}
+              {danmakuState === "failed" && <p className="lib-error-inline">保存失败。</p>}
             </section>
             <section className="lib-panel">
               <h2>{t("settings.duplicates")}</h2>
