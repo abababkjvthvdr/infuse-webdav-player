@@ -1056,6 +1056,8 @@ pub fn run() {
             add_subtitle,
             load_danmaku,
             clear_danmaku,
+            danmaku_cred_get,
+            danmaku_cred_set,
             open_subtitle_dialog,
             screenshot,
             playlist_command,
@@ -1744,9 +1746,40 @@ async fn add_subtitle(
     .await
 }
 
-/// Online danmaku: match the current video title against a public danmu
-/// server, download comments, convert them to a scrolling ASS subtitle and
-/// load it into mpv via `sub-add`. Returns a short status message.
+/// Read the user's official dandanplay credentials from `<app_data_dir>/danmaku.json`,
+/// falling back to `danmaku.json` next to the executable (same layout as `tmdb_key.txt`).
+fn read_danmaku_credentials(data_dir: &std::path::Path) -> Option<danmaku::DanmakuCredentials> {
+    let mut candidates = vec![data_dir.join("danmaku.json")];
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("danmaku.json"));
+        }
+    }
+    for path in candidates {
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            if let Ok(v) = serde_json::from_str::<Value>(&text) {
+                if let (Some(id), Some(secret)) = (
+                    v.get("app_id").and_then(Value::as_str),
+                    v.get("app_secret").and_then(Value::as_str),
+                ) {
+                    let cred = danmaku::DanmakuCredentials {
+                        app_id: id.trim().to_string(),
+                        app_secret: secret.trim().to_string(),
+                    };
+                    if cred.is_usable() {
+                        return Some(cred);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Online danmaku: match the current video title against the official
+/// dandanplay API (when configured) or a public danmu server, download
+/// comments, convert them to a scrolling ASS subtitle and load it into mpv
+/// via `sub-add`. Returns a short status message.
 #[tauri::command]
 async fn load_danmaku(
     player: tauri::State<'_, Player>,
@@ -1754,13 +1787,14 @@ async fn load_danmaku(
     title: String,
     custom_server: Option<String>,
 ) -> Result<String, String> {
-    let out_dir = app
+    let data_dir = app
         .path()
         .app_data_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join("brushllm-player"))
-        .join("danmaku");
+        .unwrap_or_else(|_| std::env::temp_dir().join("brushllm-player"));
+    let out_dir = data_dir.join("danmaku");
+    let credentials = read_danmaku_credentials(&data_dir);
     let fetched = tauri::async_runtime::spawn_blocking(move || {
-        danmaku::fetch(&title, &out_dir, custom_server.as_deref())
+        danmaku::fetch(&title, &out_dir, custom_server.as_deref(), credentials.as_ref())
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -2340,6 +2374,53 @@ fn tmdb_key_set(app: tauri::AppHandle, key: String) -> Result<(), String> {
     }
     // Forget anything looked up with the previous key.
     tmdb::clear_caches();
+    Ok(())
+}
+
+/// Return the user's saved dandanplay AppId / AppSecret (empty strings if unset).
+#[tauri::command]
+fn danmaku_cred_get(app: tauri::AppHandle) -> Result<Value, String> {
+    use tauri::Manager;
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("Cannot locate the settings directory: {error}"))?;
+    let cred = read_danmaku_credentials(&dir);
+    Ok(match cred {
+        Some(c) => json!({ "app_id": c.app_id, "app_secret": c.app_secret }),
+        None => json!({ "app_id": "", "app_secret": "" }),
+    })
+}
+
+/// Save (or clear, with empty strings) the dandanplay API credentials entered
+/// in Settings. Persisted to `<app_data_dir>/danmaku.json` on this machine only.
+#[tauri::command]
+fn danmaku_cred_set(app: tauri::AppHandle, app_id: String, app_secret: String) -> Result<(), String> {
+    use tauri::Manager;
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("Cannot locate the settings directory: {error}"))?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|error| format!("Cannot create {}: {error}", dir.display()))?;
+    let path = dir.join("danmaku.json");
+    let id = app_id.trim().to_string();
+    let secret = app_secret.trim().to_string();
+    if id.is_empty() && secret.is_empty() {
+        let _ = std::fs::remove_file(&path);
+    } else {
+        let payload = json!({ "app_id": id, "app_secret": secret }).to_string();
+        let temp = dir.join(format!(".danmaku.{}.tmp", std::process::id()));
+        std::fs::write(&temp, payload.as_bytes())
+            .map_err(|error| format!("Cannot save the danmaku credentials: {error}"))?;
+        if path.exists() {
+            let _ = std::fs::remove_file(&path);
+        }
+        std::fs::rename(&temp, &path).map_err(|error| {
+            let _ = std::fs::remove_file(&temp);
+            format!("Cannot save the danmaku credentials: {error}")
+        })?;
+    }
     Ok(())
 }
 
